@@ -57,10 +57,7 @@ class ExtinguisherController extends Controller
             $data['next_refill_date'] = CarbonImmutable::parse($data['next_refill_date'])->startOfMonth()->format('Y-m-d');
         }
 
-        $extinguisher->update([
-            ...$data,
-            'updated_by' => $request->user()->id,
-        ]);
+        $extinguisher->update($data);
 
         return new ExtinguisherResource($extinguisher->refresh()->load(['placement', 'type', 'brand', 'supplier']));
     }

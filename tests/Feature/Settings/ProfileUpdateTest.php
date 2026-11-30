@@ -15,7 +15,6 @@ test('profile information can be updated', function () {
     $this->actingAs($user);
 
     $response = Livewire::test('pages::settings.profile')
-        ->set('name', 'Test User')
         ->set('email', 'test@example.com')
         ->call('updateProfileInformation');
 
@@ -23,7 +22,7 @@ test('profile information can be updated', function () {
 
     $user->refresh();
 
-    expect($user->name)->toEqual('Test User');
+    expect($user->name)->not->toEqual('Test User');
     expect($user->email)->toEqual('test@example.com');
     expect($user->email_verified_at)->toBeNull();
 });
@@ -34,7 +33,6 @@ test('email verification status is unchanged when email address is unchanged', f
     $this->actingAs($user);
 
     $response = Livewire::test('pages::settings.profile')
-        ->set('name', 'Test User')
         ->set('email', $user->email)
         ->call('updateProfileInformation');
 
@@ -72,4 +70,16 @@ test('correct password must be provided to delete account', function () {
     $response->assertHasErrors(['password']);
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('profile settings cannot change the authenticated user name', function () {
+    $user = User::factory()->create(['name' => 'Nome original']);
+    $this->actingAs($user);
+
+    Livewire::test('pages::settings.profile')
+        ->set('name', 'Novo nome')
+        ->call('updateProfileInformation')
+        ->assertHasErrors(['name' => 'Você não pode alterar seu próprio nome nesta página.']);
+
+    expect($user->refresh()->name)->toBe('Nome original');
 });

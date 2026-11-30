@@ -32,7 +32,7 @@ test('users can not authenticate with invalid password', function () {
         'password' => 'wrong-password',
     ]);
 
-    $response->assertSessionHasErrorsIn('email');
+    $response->assertSessionHasErrors(['email' => 'Estas credenciais não correspondem aos nossos registros.']);
 
     $this->assertGuest();
 });
@@ -45,7 +45,7 @@ test('inactive users cannot authenticate', function () {
         'password' => 'password',
     ]);
 
-    $response->assertSessionHasErrorsIn('email');
+    $response->assertSessionHasErrors(['email' => 'Estas credenciais não correspondem aos nossos registros.']);
     $this->assertGuest();
 });
 

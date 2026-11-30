@@ -72,7 +72,7 @@ test('authorized user can create an extinguisher and its creation is audited', f
         'capacity_unit' => 'L',
         'next_refill_date' => now()->format('Y-m-01'),
         'next_maintenance_year' => now()->year,
-        'extinguishing_capacity' => '2A-20B-C',
+        'extinguishing_capacity' => '2-a:20-b:c',
         'status' => 'active',
     ]);
 
@@ -80,7 +80,7 @@ test('authorized user can create an extinguisher and its creation is audited', f
         ->assertJsonPath('data.serial_number', 'EXT-API-001')
         ->assertJsonPath('data.supplier', $supplier->name)
         ->assertJsonPath('data.capacity_unit', 'L')
-        ->assertJsonPath('data.extinguishing_capacity', '2A-20B-C')
+        ->assertJsonPath('data.extinguishing_capacity', '2-A:20-B:C')
         ->assertJsonPath('data.next_refill_date', now()->startOfMonth()->format('Y-m-d'));
 
     $extinguisher = Extinguisher::query()->where('serial_number', 'EXT-API-001')->firstOrFail();
@@ -101,7 +101,7 @@ test('extinguisher API rejects malformed extinguishing capacity groups', functio
             'supplier_id' => $supplier->id,
             'capacity' => 5,
             'capacity_unit' => 'kg',
-            'extinguishing_capacity' => '2A-20',
+            'extinguishing_capacity' => '2-A:20',
             'next_refill_date' => now()->format('Y-m-d'),
             'next_maintenance_year' => now()->year,
         ])

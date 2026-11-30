@@ -47,12 +47,48 @@
     }
 }
 
+@layer components {
+    .blueprint-canvas {
+        touch-action: none;
+        overscroll-behavior: contain;
+    }
+
+    html.blueprint-pan-active,
+    html.blueprint-pan-active body {
+        overflow: hidden;
+    }
+
+    .blueprint-search-focus {
+        --blueprint-focus-background: rgb(254 243 199 / 0.85);
+        --blueprint-focus-outline: rgb(245 158 11 / 0.9);
+        animation: blueprint-search-focus 1.8s ease-in-out;
+    }
+
+    @keyframes blueprint-search-focus {
+        0%,
+        100% {
+            background-color: transparent;
+            box-shadow: inset 0 0 0 0 transparent;
+        }
+
+        50% {
+            background-color: var(--blueprint-focus-background);
+            box-shadow: inset 0 0 0 2px var(--blueprint-focus-outline);
+        }
+    }
+
+    .dark .blueprint-search-focus {
+        --blueprint-focus-background: rgb(120 53 15 / 0.35);
+        --blueprint-focus-outline: rgb(251 191 36 / 0.9);
+    }
+}
+
 [data-flux-field]:not(ui-radio, ui-checkbox) {
     @apply grid gap-2;
 }
 
 [data-flux-label] {
-    @apply  !mb-0 !leading-tight;
+    @apply !mb-0 !leading-tight;
 }
 
 input:focus[data-flux-control],

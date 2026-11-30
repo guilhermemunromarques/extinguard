@@ -38,6 +38,12 @@ class UserPolicy
         return $user->can('users.update');
     }
 
+    public function changeRole(User $user, User $model): bool
+    {
+        return $user->can('users.manage')
+            && ! $this->isLastActiveAdministrator($model);
+    }
+
     /**
      * Determine whether the user can delete the model.
      */
@@ -47,11 +53,24 @@ class UserPolicy
             return false;
         }
 
-        if ($model->hasRole('Administrator')) {
-            return User::role('Administrator')->where('is_active', true)->count() > 1;
+        if ($model->hasRole('Administrator') && $this->isLastActiveAdministrator($model)) {
+            return false;
         }
 
         return true;
+    }
+
+    public function isLastActiveAdministrator(User $model): bool
+    {
+        return User::query()
+            ->where('is_active', true)
+            ->whereHas('roles', fn ($query) => $query->where('name', 'Administrator')->where('guard_name', 'web'))
+            ->whereKey($model->id)
+            ->exists()
+            && User::query()
+                ->where('is_active', true)
+                ->whereHas('roles', fn ($query) => $query->where('name', 'Administrator')->where('guard_name', 'web'))
+                ->count() === 1;
     }
 
     /**
@@ -59,7 +78,7 @@ class UserPolicy
      */
     public function restore(User $user, User $model): bool
     {
-        return false;
+        return $user->can('users.update') && ! $model->is_active;
     }
 
     /**

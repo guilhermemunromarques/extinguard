@@ -9,6 +9,13 @@ use Illuminate\Validation\Rules\Enum;
 
 class StoreExtinguisherRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('extinguishing_capacity')) {
+            $this->merge(['extinguishing_capacity' => strtoupper(trim((string) $this->input('extinguishing_capacity')))]);
+        }
+    }
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -32,7 +39,7 @@ class StoreExtinguisherRequest extends FormRequest
             'supplier_id' => ['required', 'integer', 'exists:extinguisher_suppliers,id'],
             'capacity' => ['required', 'numeric', 'min:0'],
             'capacity_unit' => ['required', 'in:L,kg'],
-            'extinguishing_capacity' => ['nullable', 'regex:/^(?:\d+[A-Za-z]+|[A-Za-z]+)(?:-(?:\d+[A-Za-z]+|[A-Za-z]+)){0,2}$/'],
+            'extinguishing_capacity' => ['nullable', 'regex:/^(?:\d{1,3}-A(?::\d{1,3}-B)?|\d{1,3}-B)(?::(?:C|D|K)|:(?:C:D|C:K|D:C|D:K|K:C|K:D)|:(?:C:D:K|C:K:D|D:C:K|D:K:C|K:C:D|K:D:C))?$/'],
             'maintenance_seal' => ['nullable', 'string', 'max:255', 'unique:extinguishers,maintenance_seal'],
             'status' => ['sometimes', new Enum(ExtinguisherStatus::class)],
             'next_refill_date' => ['required', 'date_format:Y-m-d'],

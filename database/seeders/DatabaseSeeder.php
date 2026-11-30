@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\ExtinguisherStatus;
 use App\Models\Building;
 use App\Models\Extinguisher;
 use App\Models\ExtinguisherBrand;
@@ -12,6 +13,7 @@ use App\Models\Placement;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -57,7 +59,6 @@ class DatabaseSeeder extends Seeder
                 'inspections.view',
                 'inspections.create',
                 'inspections.update',
-                'inspections.approve',
                 'qr_codes.view',
                 'qr_codes.generate',
                 'qr_codes.print',
@@ -70,13 +71,27 @@ class DatabaseSeeder extends Seeder
                 'dashboard.view',
                 'users.view',
                 'buildings.view',
+                'buildings.create',
+                'buildings.update',
+                'buildings.delete',
                 'floors.view',
+                'floors.create',
+                'floors.update',
+                'floors.delete',
                 'placements.view',
+                'placements.create',
+                'placements.update',
+                'placements.delete',
                 'placements.assign_extinguisher',
                 'blueprints.view',
+                'blueprints.create',
+                'blueprints.update',
+                'blueprints.delete',
                 'extinguishers.view',
-                'extinguishers.update',
                 'extinguishers.create',
+                'extinguishers.update',
+                'extinguishers.delete',
+                'extinguishers.batch_create',
                 'inspections.view',
                 'inspections.create',
                 'inspections.update',
@@ -85,6 +100,7 @@ class DatabaseSeeder extends Seeder
                 'qr_codes.print',
                 'reports.view',
                 'documents.view',
+                'audit.view',
                 'sync.use',
             ],
             'Maintenance' => [
@@ -92,6 +108,7 @@ class DatabaseSeeder extends Seeder
                 'buildings.view',
                 'floors.view',
                 'placements.view',
+                'placements.assign_extinguisher',
                 'extinguishers.view',
                 'extinguishers.update',
                 'inspections.view',
@@ -100,7 +117,7 @@ class DatabaseSeeder extends Seeder
                 'documents.view',
                 'sync.use',
             ],
-            'Viewer' => [
+            'Inspection' => [
                 'dashboard.view',
                 'buildings.view',
                 'floors.view',
@@ -113,7 +130,6 @@ class DatabaseSeeder extends Seeder
                 'qr_codes.view',
                 'reports.view',
                 'documents.view',
-                'audit.view',
                 'sync.use',
             ],
         ];
@@ -138,7 +154,7 @@ class DatabaseSeeder extends Seeder
 
         $user->syncRoles('Administrator');
 
-        foreach (['admin' => 'Administrator', 'technician' => 'Technician', 'maintenance' => 'Maintenance', 'viewer' => 'Viewer'] as $username => $roleName) {
+        foreach (['admin' => 'Administrator', 'technician' => 'Technician', 'maintenance' => 'Maintenance', 'inspection' => 'Inspection'] as $username => $roleName) {
             $roleUser = User::firstOrCreate(
                 ['email' => "{$username}@example.com"],
                 [
@@ -208,7 +224,7 @@ class DatabaseSeeder extends Seeder
         $brands = ExtinguisherBrand::all();
         $suppliers = ExtinguisherSupplier::all();
 
-        foreach ($placements->take(5) as $placement) {
+        foreach ($placements->take(8) as $placement) {
             $extinguisher = Extinguisher::factory()
                 ->for($types->random(), 'type')
                 ->for($brands->random(), 'brand')
@@ -217,11 +233,65 @@ class DatabaseSeeder extends Seeder
         }
 
         // Create some reserve extinguishers
-        Extinguisher::factory()
-            ->count(3)
-            ->for($types->random(), 'type')
-            ->for($brands->random(), 'brand')
-            ->for($suppliers->random(), 'supplier')
-            ->create();
+        foreach (range(1, 2) as $reserveNumber) {
+            $reserveCode = 'R-'.str_pad((string) $reserveNumber, 3, '0', STR_PAD_LEFT);
+            $reservePlacement = Placement::query()->firstOrNew(['code' => $reserveCode]);
+            $reservePlacement->forceFill([
+                'uuid' => $reservePlacement->uuid ?? (string) Str::uuid(),
+                'floor_id' => $building->floors[0]->id,
+                'location_description' => 'Posição de reserva '.$reserveNumber,
+            ]);
+            $reservePlacement->save();
+
+            $reserveExtinguisher = Extinguisher::query()
+                ->where('placement_id', $reservePlacement->id)
+                ->first();
+
+            if ($reserveExtinguisher === null) {
+                $reserveExtinguisher = Extinguisher::factory()
+                    ->for($types->random(), 'type')
+                    ->for($brands->random(), 'brand')
+                    ->for($suppliers->random(), 'supplier')
+                    ->make([
+                        'placement_id' => $reservePlacement->id,
+                        'status' => 'active',
+                    ]);
+            } elseif (str_starts_with($reserveExtinguisher->serial_number, 'R-')) {
+                $reserveExtinguisher->serial_number = Extinguisher::factory()->make()->serial_number;
+            }
+
+            $reserveExtinguisher->forceFill([
+                'placement_id' => $reservePlacement->id,
+                'status' => 'active',
+            ]);
+            $reserveExtinguisher->save();
+        }
+
+        foreach (range(1, 3) as $assignableNumber) {
+            $serialNumber = 'EXT-ASSIGN-'.str_pad((string) $assignableNumber, 3, '0', STR_PAD_LEFT);
+
+            if (Extinguisher::query()->where('serial_number', $serialNumber)->exists()) {
+                continue;
+            }
+
+            Extinguisher::factory()
+                ->for($types->random(), 'type')
+                ->for($brands->random(), 'brand')
+                ->for($suppliers->random(), 'supplier')
+                ->create([
+                    'placement_id' => null,
+                    'serial_number' => $serialNumber,
+                    'status' => ExtinguisherStatus::Active,
+                ]);
+        }
+
+        Placement::query()->firstOrCreate(
+            ['code' => 'R-003'],
+            [
+                'uuid' => (string) Str::uuid(),
+                'floor_id' => $building->floors[0]->id,
+                'location_description' => 'Posição de reserva sem equipamento',
+            ],
+        );
     }
 }

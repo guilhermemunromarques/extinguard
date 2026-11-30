@@ -31,8 +31,8 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $input['password'],
         ]);
 
-        $viewerRole = Role::firstOrCreate(['name' => 'Viewer', 'guard_name' => 'web']);
-        $user->assignRole($viewerRole);
+        $inspectionRole = Role::firstOrCreate(['name' => 'Inspection', 'guard_name' => 'web']);
+        $user->assignRole($inspectionRole);
 
         return $user;
     }

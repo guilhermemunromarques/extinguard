@@ -40,13 +40,23 @@
                             Posicionamentos
                         </flux:sidebar.item>
                     @endcan
+                    <flux:sidebar.item icon="clipboard-document-check" :href="route('inspections.index')" :current="request()->routeIs('inspections.*')" wire:navigate>
+                        Inspeções
+                    </flux:sidebar.item>
+                    @can('audit.view')
+                        <flux:sidebar.item icon="clipboard-document-list" :href="route('audit.index')" :current="request()->routeIs('audit.*')" wire:navigate>
+                            Auditoria
+                        </flux:sidebar.item>
+                    @endcan
                 </flux:sidebar.group>
 
+                {{-- Settings shortcut is commented out for now.
                 <flux:sidebar.group heading="Conta" class="grid">
                     <flux:sidebar.item icon="cog" :href="route('profile.edit')" :current="request()->routeIs('profile.edit')" wire:navigate>
                         Configurações
                     </flux:sidebar.item>
                 </flux:sidebar.group>
+                --}}
             </flux:sidebar.nav>
 
             <flux:spacer />

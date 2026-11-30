@@ -27,6 +27,11 @@ class PlacementPolicy
         return $user->can('placements.update');
     }
 
+    public function assignExtinguisher(User $user, Placement $placement): bool
+    {
+        return $user->can('placements.assign_extinguisher');
+    }
+
     public function delete(User $user, Placement $placement): bool
     {
         return $user->can('placements.delete');

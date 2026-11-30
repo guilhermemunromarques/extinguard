@@ -48,6 +48,36 @@ test('location pages require their view permissions', function () {
     Livewire::test('pages::placements.index')->assertForbidden();
 });
 
+test('row clicks open building floor and placement detail modals', function () {
+    $user = User::factory()->create();
+    prepareLocationManager($user);
+    $building = Building::factory()->create(['name' => 'Edifício Detalhado']);
+    $floor = Floor::factory()->create(['building_id' => $building->id, 'name' => 'Térreo']);
+    $placement = Placement::factory()->create(['floor_id' => $floor->id, 'code' => 'PL-DETAIL']);
+    $this->actingAs($user);
+
+    Livewire::test('pages::buildings.index')
+        ->call('viewBuilding', $building->id)
+        ->assertSet('showBuildingModal', true)
+        ->assertSee('Edifício Detalhado')
+        ->assertSee('Editar')
+        ->assertSee('Excluir');
+
+    Livewire::test('pages::floors.index')
+        ->call('viewFloor', $floor->id)
+        ->assertSet('showFloorModal', true)
+        ->assertSee('Térreo')
+        ->assertSee('Editar')
+        ->assertSee('Excluir');
+
+    Livewire::test('pages::placements.index')
+        ->call('viewPlacement', $placement->id)
+        ->assertSet('showPlacementModal', true)
+        ->assertSee('PL-DETAIL')
+        ->assertSee('Editar')
+        ->assertSee('Excluir');
+});
+
 test('authorized user can create and edit a building', function () {
     $user = User::factory()->create();
     prepareLocationManager($user);
@@ -78,6 +108,7 @@ test('building deletion is blocked when it has floors', function () {
     $this->actingAs($user);
 
     Livewire::test('pages::buildings.index')
+        ->call('confirmDelete', $building->id)
         ->call('deleteBuilding', $building->id)
         ->assertSee('Não é possível excluir um edifício que possui andares.');
 
@@ -125,6 +156,7 @@ test('floor deletion is blocked when it has placements', function () {
     $this->actingAs($user);
 
     Livewire::test('pages::floors.index')
+        ->call('confirmDelete', $floor->id)
         ->call('deleteFloor', $floor->id)
         ->assertSee('Não é possível excluir um andar que possui posicionamentos.');
 });
@@ -178,6 +210,7 @@ test('placement deletion is blocked when it has an extinguisher', function () {
     $this->actingAs($user);
 
     Livewire::test('pages::placements.index')
+        ->call('confirmDelete', $placement->id)
         ->call('deletePlacement', $placement->id)
         ->assertSee('Não é possível excluir um posicionamento com extintor atribuído.');
 });

@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
-#[Fillable(['placement_id', 'serial_number', 'extinguisher_type_id', 'extinguisher_brand_id', 'supplier_id', 'capacity', 'capacity_unit', 'extinguishing_capacity', 'maintenance_seal', 'status', 'next_refill_date', 'next_maintenance_year', 'notes', 'updated_by'])]
+#[Fillable(['placement_id', 'serial_number', 'extinguisher_type_id', 'extinguisher_brand_id', 'supplier_id', 'capacity', 'capacity_unit', 'extinguishing_capacity', 'maintenance_seal', 'status', 'next_refill_date', 'next_maintenance_year', 'notes'])]
 class Extinguisher extends Model
 {
     /** @use HasFactory<ExtinguisherFactory> */
@@ -26,6 +26,7 @@ class Extinguisher extends Model
         static::creating(function (Extinguisher $extinguisher): void {
             $extinguisher->uuid ??= (string) Str::uuid();
         });
+
     }
 
     public function setExtinguishingCapacityAttribute(?string $value): void
@@ -51,14 +52,13 @@ class Extinguisher extends Model
                 'next_refill_date',
                 'next_maintenance_year',
                 'notes',
-                'updated_by',
             ])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs()
             ->setDescriptionForEvent(fn (string $eventName): string => match ($eventName) {
                 'created' => 'Extintor criado',
                 'updated' => 'Extintor atualizado',
-                'deleted' => 'Extintor excluido',
+                'deleted' => 'Extintor excluído',
                 'restored' => 'Extintor restaurado',
                 default => "Extintor {$eventName}",
             });
@@ -112,10 +112,5 @@ class Extinguisher extends Model
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(ExtinguisherSupplier::class);
-    }
-
-    public function updatedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'updated_by');
     }
 }

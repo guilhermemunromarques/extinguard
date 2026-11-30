@@ -15,6 +15,7 @@ RUN apt-get update \
         mariadb-client \
     && docker-php-ext-install \
         bcmath \
+        exif \
         intl \
         mbstring \
         pdo_mysql \

@@ -2,10 +2,13 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    private const CAPACITY_PATTERN = '^(?:[0-9]{1,3}-A(?::[0-9]{1,3}-B)?|[0-9]{1,3}-B)(?::(?:C|D|K)|:(?:C:D|C:K|D:C|D:K|K:C|K:D)|:(?:C:D:K|C:K:D|D:C:K|D:K:C|K:C:D|K:D:C))?$';
+
     /**
      * Run the migrations.
      */
@@ -27,10 +30,16 @@ return new class extends Migration
             $table->date('next_refill_date');
             $table->year('next_maintenance_year');
             $table->text('notes')->nullable();
-            $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->softDeletes();
             $table->timestamps();
         });
+
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement(sprintf(
+                "ALTER TABLE extinguishers ADD CONSTRAINT extinguishers_extinguishing_capacity_check CHECK (extinguishing_capacity IS NULL OR extinguishing_capacity REGEXP '%s')",
+                self::CAPACITY_PATTERN,
+            ));
+        }
     }
 
     /**

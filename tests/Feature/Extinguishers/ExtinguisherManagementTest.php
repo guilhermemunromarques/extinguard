@@ -56,7 +56,7 @@ test('authorized user can create an extinguisher with a free placement', functio
         ->set('supplier_id', $supplier->id)
         ->set('capacity', '6')
         ->set('capacity_unit', 'L')
-        ->set('extinguishing_capacity', '2A-20B-C')
+        ->set('extinguishing_capacity', '2-a:20-b:c')
         ->set('placement_id', $placement->id)
         ->set('next_refill_date', now()->format('Y-m'))
         ->set('next_maintenance_year', (string) now()->year)
@@ -68,7 +68,8 @@ test('authorized user can create an extinguisher with a free placement', functio
 
     expect($created->placement_id)->toBe($placement->id)
         ->and($created->type->is($type))->toBeTrue()
-        ->and($created->brand->is($brand))->toBeTrue();
+        ->and($created->brand->is($brand))->toBeTrue()
+        ->and($created->extinguishing_capacity)->toBe('2-A:20-B:C');
 });
 
 test('occupied placement is rejected when creating an extinguisher', function () {
@@ -135,6 +136,26 @@ test('authorized user can mark an extinguisher as decommissioned', function () {
     expect($extinguisher->refresh()->status)->toBe(ExtinguisherStatus::Decommissioned);
 });
 
+test('clicking an extinguisher row opens details and authorized users can edit it', function () {
+    $user = User::factory()->create();
+    grantExtinguisherManagement($user);
+    $type = ExtinguisherType::factory()->create(['name' => 'PQS-ABC']);
+    $extinguisher = Extinguisher::factory()->create([
+        'extinguisher_type_id' => $type->id,
+        'serial_number' => 'EXT-DETAILS-001',
+    ]);
+    $this->actingAs($user);
+
+    Livewire::test('pages::extinguishers.index')
+        ->call('viewExtinguisher', $extinguisher->id)
+        ->assertSet('showDetailsModal', true)
+        ->assertSee('EXT-DETAILS-001')
+        ->assertSee('PQS-ABC')
+        ->call('editExtinguisher', $extinguisher->id)
+        ->assertSet('showDetailsModal', false)
+        ->assertSet('showForm', true);
+});
+
 test('capacity extintora accepts variable groups and optional group combinations', function () {
     $user = User::factory()->create();
     grantExtinguisherManagement($user);
@@ -142,7 +163,7 @@ test('capacity extintora accepts variable groups and optional group combinations
     $type = ExtinguisherType::factory()->create();
     $this->actingAs($user);
 
-    foreach (['2A-20B-C', '5B-C', '2A', '12D-80E-F'] as $index => $capacity) {
+    foreach (['2-A:20-B:C', '5-B:C', '2-A', '120-B:C', '2-A:D', '20-B:K', '2-A:K:D:C', '2-A:C:K'] as $index => $capacity) {
         Livewire::test('pages::extinguishers.index')
             ->call('createExtinguisher')
             ->set('serial_number', "EXT-FORMAT-{$index}")
@@ -157,7 +178,7 @@ test('capacity extintora accepts variable groups and optional group combinations
             ->assertHasNoErrors();
     }
 
-    expect(Extinguisher::query()->whereIn('serial_number', ['EXT-FORMAT-0', 'EXT-FORMAT-1', 'EXT-FORMAT-2', 'EXT-FORMAT-3'])->count())->toBe(4);
+    expect(Extinguisher::query()->whereIn('serial_number', collect(range(0, 7))->map(fn (int $index) => "EXT-FORMAT-{$index}")->all())->count())->toBe(8);
 });
 
 test('brand may be omitted while supplier and dates remain required', function () {
@@ -189,16 +210,18 @@ test('capacity extintora rejects malformed group patterns', function () {
     $type = ExtinguisherType::factory()->create();
     $this->actingAs($user);
 
-    Livewire::test('pages::extinguishers.index')
-        ->call('createExtinguisher')
-        ->set('serial_number', 'EXT-INVALID-FORMAT-001')
-        ->set('extinguisher_type_id', $type->id)
-        ->set('supplier_id', $supplier->id)
-        ->set('capacity', '5')
-        ->set('capacity_unit', 'L')
-        ->set('extinguishing_capacity', '2A-20')
-        ->set('next_refill_date', now()->format('Y-m'))
-        ->set('next_maintenance_year', (string) now()->year)
-        ->call('saveExtinguisher')
-        ->assertHasErrors(['extinguishing_capacity']);
+    foreach (['C', 'D', 'K', '2-A:20', '2-A:C:C', '20-B:D:D'] as $index => $capacity) {
+        Livewire::test('pages::extinguishers.index')
+            ->call('createExtinguisher')
+            ->set('serial_number', "EXT-INVALID-FORMAT-{$index}")
+            ->set('extinguisher_type_id', $type->id)
+            ->set('supplier_id', $supplier->id)
+            ->set('capacity', '5')
+            ->set('capacity_unit', 'L')
+            ->set('extinguishing_capacity', $capacity)
+            ->set('next_refill_date', now()->format('Y-m'))
+            ->set('next_maintenance_year', (string) now()->year)
+            ->call('saveExtinguisher')
+            ->assertHasErrors(['extinguishing_capacity']);
+    }
 });

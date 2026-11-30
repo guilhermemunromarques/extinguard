@@ -28,7 +28,6 @@ class PlacementFactory extends Factory
             'x' => fake()->randomFloat(2, 0, 1000),
             'y' => fake()->randomFloat(2, 0, 1000),
             'location_description' => fake()->words(3, true),
-            'updated_by' => null,
         ];
     }
 }

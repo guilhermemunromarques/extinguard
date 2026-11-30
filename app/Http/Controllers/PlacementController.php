@@ -27,10 +27,7 @@ class PlacementController extends Controller
      */
     public function store(StorePlacementRequest $request): JsonResponse
     {
-        $placement = Placement::query()->create([
-            ...$request->validated(),
-            'updated_by' => $request->user()->id,
-        ]);
+        $placement = Placement::query()->create($request->validated());
 
         return (new PlacementResource($placement->load('extinguisher')))->response()->setStatusCode(201);
     }
@@ -48,10 +45,7 @@ class PlacementController extends Controller
      */
     public function update(UpdatePlacementRequest $request, Placement $placement): PlacementResource
     {
-        $placement->update([
-            ...$request->validated(),
-            'updated_by' => $request->user()->id,
-        ]);
+        $placement->update($request->validated());
 
         return new PlacementResource($placement->refresh()->load('extinguisher'));
     }

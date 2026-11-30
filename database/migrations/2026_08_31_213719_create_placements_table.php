@@ -19,7 +19,6 @@ return new class extends Migration
             $table->decimal('x', 10, 2)->nullable();
             $table->decimal('y', 10, 2)->nullable();
             $table->string('location_description')->nullable();
-            $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->softDeletes();
             $table->timestamps();
             $table->index('floor_id');

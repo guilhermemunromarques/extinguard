@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
-#[Fillable(['code', 'floor_id', 'x', 'y', 'location_description', 'updated_by'])]
+#[Fillable(['code', 'floor_id', 'x', 'y', 'location_description'])]
 class Placement extends Model
 {
     /** @use HasFactory<PlacementFactory> */
@@ -30,13 +30,13 @@ class Placement extends Model
     {
         return LogOptions::defaults()
             ->useLogName('dominio')
-            ->logOnly(['code', 'floor_id', 'x', 'y', 'location_description', 'updated_by'])
+            ->logOnly(['code', 'floor_id', 'x', 'y', 'location_description'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs()
             ->setDescriptionForEvent(fn (string $eventName): string => match ($eventName) {
                 'created' => 'Posicionamento criado',
                 'updated' => 'Posicionamento atualizado',
-                'deleted' => 'Posicionamento excluido',
+                'deleted' => 'Posicionamento excluído',
                 'restored' => 'Posicionamento restaurado',
                 default => "Posicionamento {$eventName}",
             });
@@ -59,10 +59,5 @@ class Placement extends Model
     public function extinguisher(): HasOne
     {
         return $this->hasOne(Extinguisher::class);
-    }
-
-    public function updatedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'updated_by');
     }
 }

@@ -142,14 +142,14 @@ test('extinguisher contains required attributes', function () {
     $extinguisher = Extinguisher::factory()->create([
         'serial_number' => 'TEST-001',
         'capacity' => 5.00,
-        'extinguishing_capacity' => 7.5,
+        'extinguishing_capacity' => '2-a:20-b:c',
         'status' => 'active',
         'maintenance_seal' => 'intact',
     ]);
 
     expect($extinguisher->serial_number)->toBe('TEST-001');
     expect($extinguisher->capacity)->toEqual(5.00);
-    expect($extinguisher->extinguishing_capacity)->toEqual(7.5);
+    expect($extinguisher->extinguishing_capacity)->toBe('2-A:20-B:C');
     expect($extinguisher->status)->toBe(ExtinguisherStatus::Active);
     expect($extinguisher->maintenance_seal)->toBe('intact');
 });
@@ -181,7 +181,7 @@ test('placement activity log records create update and delete events', function 
         ]);
 
     expect(Activity::query()->where('subject_type', Placement::class)->pluck('description')->all())
-        ->toEqual(['Posicionamento criado', 'Posicionamento atualizado', 'Posicionamento excluido']);
+        ->toEqual(['Posicionamento criado', 'Posicionamento atualizado', 'Posicionamento excluído']);
 });
 
 test('extinguisher activity log records assignment changes', function () {

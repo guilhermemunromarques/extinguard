@@ -283,7 +283,7 @@ Initial roles:
 Administrator
 Technician
 Maintenance
-Viewer
+Inspection
 
 Initial permissions include:
 
@@ -323,7 +323,6 @@ extinguishers.batch_create
 inspections.view
 inspections.create
 inspections.update
-inspections.approve
 
 qr_codes.view
 qr_codes.generate
@@ -467,7 +466,6 @@ next_maintenance_year
 notes
 created_at
 updated_at
-updated_by
 deleted_at
 
 
@@ -557,7 +555,6 @@ location_description
 extinguisher_id
 created_at
 updated_at
-updated_by
 deleted_at
 
 
@@ -788,7 +785,6 @@ height
 version
 created_at
 updated_at
-updated_by
 deleted_at
 
 
@@ -1322,7 +1318,6 @@ Blueprint placement changes
 Blueprint changes
 Inspection creation
 Inspection update
-Inspection approval
 Changes to next refill date
 Changes to next maintenance date
 QR generation/printing where useful
@@ -2071,7 +2066,7 @@ This answers:
 
 Who changed the Placement?
 Who swapped the extinguishers?
-Who approved the inspection?
+Who executed the inspection?
 What changed?
 When did it happen?
 

@@ -258,7 +258,7 @@ Initial roles:
 - Administrator
 - Technician
 - Maintenance
-- Viewer
+- Inspection
 
 Initial permissions include the project specification's permissions for users, buildings, floors, Placements, blueprints, extinguishers, inspections, maintenance, QR codes, reports, documents, audit, and synchronization.
 

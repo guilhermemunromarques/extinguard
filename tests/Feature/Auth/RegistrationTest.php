@@ -25,5 +25,5 @@ test('new users can register', function () {
         ->assertRedirect(route('dashboard', absolute: false));
 
     $this->assertAuthenticated();
-    expect(User::where('email', 'test@example.com')->firstOrFail()->hasRole('Viewer'))->toBeTrue();
+    expect(User::where('email', 'test@example.com')->firstOrFail()->hasRole('Inspection'))->toBeTrue();
 });
